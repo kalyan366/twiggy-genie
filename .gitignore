@@ -1,0 +1,15 @@
+.venv/
+backend/data/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.pytest_cache/
+.coverage
+.DS_Store
+**/data/*.sqlite3
+.pytest-twiggy.sqlite3
