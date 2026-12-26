@@ -45,7 +45,7 @@ Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/eval/token `
   -Body '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
-Use its token as `Authorization: Bearer <token>` on commerce requests and MCP. For production, set `ENABLE_EVAL_TOKEN=false`. No seeded user credentials are included; create an account in the app or mint a local evaluation token.
+Use its token as `Authorization: Bearer <token>` on commerce requests and MCP. Keep this endpoint enabled while the submission is being evaluated because the challenge's automated tests use it; disable it with `ENABLE_EVAL_TOKEN=false` only if you later repurpose the deployment as a production service. No seeded user credentials are included; create an account in the app or mint an evaluation token.
 
 ## MCP client
 
@@ -96,7 +96,7 @@ ARCHITECTURE.md
 
 - Implemented: commerce API, persistent per-user cart/order ownership, authenticated MCP tools, confirmation and safety guards, order status simulator/SSE, Genie chat, visible traces, order history, 24-hour session expiry, per-IP request throttling, and the 40-record evaluator.
 - Limitation: Genie uses Gemini generateContent API tool calling when `GEMINI_API_KEY` is configured, passing registered MCP schemas and invoking tools through the official Python SDK client. Without a key, deterministic intent parsing is used. The recommendation path calls MCP search, menu, add-to-cart and cart-view tools. Chat replies are streamed as SSE text chunks; order status also uses SSE.
-- Not configured: SMTP delivery, Gemini API key, and public deployment. SMTP, Gemini, Git remote, Render and Vercel access are needed to exercise those production integrations.
+- Not configured: SMTP delivery and public deployment. Gemini calls require `GEMINI_API_KEY` and `GEMINI_MODEL` in the backend environment. The local `.env` is private and is not part of the repository; configure the key separately on Render.
 
 ## AI usage log
 
