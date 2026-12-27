@@ -2,19 +2,15 @@ services:
   - type: web
     name: twiggy-genie-api
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: pip install -r backend/requirements.txt
     startCommand: uvicorn main:app --app-dir backend --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
-    disk:
-      name: twiggy-genie-state
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.3
       - key: TWIGGY_DB_PATH
-        value: /var/data/twiggy.sqlite3
+        value: /tmp/twiggy.sqlite3
       - key: FRONTEND_ORIGINS
         sync: false
       - key: BACKEND_BASE_URL
