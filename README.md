@@ -35,7 +35,7 @@ npm run dev
 
 Open `http://localhost:5173`. API docs are at `http://127.0.0.1:8000/docs`; API health and storage health are `/health` and `/health/db`.
 
-SQLite persists to `backend/data/twiggy.sqlite3`. Set `TWIGGY_DB_PATH` to select a different durable location. For backend settings, edit the root `.env` file (copied from the root `.env.example`). The backend loads this file on startup. Put `GEMINI_API_KEY` there; do not put it in `frontend/.env.example`, which only holds the public Vite API URL. `backend/.env.example` documents backend defaults.
+SQLite persists to `backend/data/twiggy.sqlite3`. Set `TWIGGY_DB_PATH` to select a different durable location. For backend settings, edit the root `.env` file (copied from the root `.env.example`). The backend loads this file on startup. Put `GROQ_API_KEY` there; do not put it in `frontend/.env.example`, which only holds the public Vite API URL. `backend/.env.example` documents backend defaults.
 
 ## Challenge test token
 
@@ -71,11 +71,11 @@ With the API running, test the REST order flow and official MCP client:
 python evaluation/integration_smoke.py
 ```
 
-The smoke checks cover authenticated search, safe item add, confirmation enforcement including a concurrent double-place attempt, placement, tracking, SSE order updates, streamed Genie replies with MCP-backed search/menu/cart calls, closed restaurant rejection, allergen rejection, account cart/order continuity across logout and login, the extra large-order approval, MCP negotiation, all eight typed tools and authenticated MCP search.
+The smoke checks cover authenticated search, safe item add, confirmation enforcement including a concurrent double-place attempt, placement, tracking, SSE order updates, streamed Genie replies with an MCP-backed restaurant search, closed restaurant rejection, allergen rejection, account cart/order continuity across logout and login, the extra large-order approval, MCP negotiation, all eight typed tools and authenticated MCP search.
 
 ## Deployment
 
-- Push this repository to GitHub, then create the API from the repository's `render.yaml` Render Blueprint. Render asks for `FRONTEND_ORIGINS`, `BACKEND_BASE_URL`, and `GEMINI_API_KEY`; set them after the public frontend and API URLs are known. Keep the Gemini key in Render's environment settings, never in Git.
+- Push this repository to GitHub, then create the API from the repository's `render.yaml` Render Blueprint. Render asks for `FRONTEND_ORIGINS`, `BACKEND_BASE_URL`, and `GROQ_API_KEY`; set them after the public frontend and API URLs are known. Keep the Groq key in Render's environment settings, never in Git.
 - The API is served by the Render Blueprint at `/health`. It stores SQLite data on the mounted `/var/data` persistent disk. The configured Render Starter service and disk may incur charges; check the current plan before creating them.
 - Import the `frontend` directory as a Vercel project. Its `vercel.json` configures the static build. Add `VITE_API_BASE_URL` in Vercel with the Render API origin, then set Render `FRONTEND_ORIGINS` to the Vercel site origin and `BACKEND_BASE_URL` to the Render API origin.
 - Redeploy the API after updating its origins, then open the Vercel URL and check sign-in, restaurant/menu loading, chat, cart, and checkout. SMTP variables are optional; configure them in Render if email verification is needed.
@@ -95,9 +95,9 @@ ARCHITECTURE.md
 ## Feature status
 
 - Implemented: commerce API, persistent per-user cart/order ownership, authenticated MCP tools, confirmation and safety guards, order status simulator/SSE, Genie chat, visible traces, order history, 24-hour session expiry, per-IP request throttling, and the 40-record evaluator.
-- Limitation: Genie uses Gemini generateContent API tool calling when `GEMINI_API_KEY` is configured, passing registered MCP schemas and invoking tools through the official Python SDK client. Without a key, deterministic intent parsing is used. The recommendation path calls MCP search, menu, add-to-cart and cart-view tools. Chat replies are streamed as SSE text chunks; order status also uses SSE.
-- Not configured: SMTP delivery and public deployment. Gemini calls require `GEMINI_API_KEY` and `GEMINI_MODEL` in the backend environment. The local `.env` is private and is not part of the repository; configure the key separately on Render.
+- Limitation: Genie uses Groq's chat completions tool calling when `GROQ_API_KEY` is configured, passing registered MCP schemas and invoking tools through the official Python SDK client. Without a key, deterministic intent parsing is used. The recommendation path calls MCP search, menu, add-to-cart and cart-view tools. Chat replies are streamed as SSE text chunks; order status also uses SSE.
+- Not configured: SMTP delivery and public deployment. Groq calls require `GROQ_API_KEY` and `GROQ_MODEL` in the backend environment. The local `.env` is private and is not part of the repository; configure the key separately on Render.
 
 ## AI usage log
 
-AI assistance was used to draft and review implementation code and documentation. Genie supports Gemini generateContent API tool calling with the MCP tool schemas. Set `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env` to enable it. Without a key, the local deterministic assistant remains active.
+AI assistance was used to draft and review implementation code and documentation. Genie supports Groq tool calling with the MCP tool schemas. Set `GROQ_API_KEY` and `GROQ_MODEL` in `.env` to enable it. Without a key, the local deterministic assistant remains active.

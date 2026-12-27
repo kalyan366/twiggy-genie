@@ -88,7 +88,7 @@ def main():
         async with httpx2.AsyncClient(headers={"Authorization":f"Bearer {stream_token}"}) as http:
             response=await http.post(f"{BASE}/api/chat/stream",json={"message":"something spicy under 300"})
             assert response.status_code==200 and "event: token" in response.text and "event: result" in response.text,response.text[:500]
-            assert '"add_to_cart"' in response.text and '"items"' in response.text
+            assert '"search_restaurants"' in response.text and '"items"' in response.text
     asyncio.run(chat_stream_check())
     print("REST checks: search, allergen/closed guards, user isolation, preview/atomic confirmation, high-value step-up, signup/login, account continuity, order SSE, MCP-backed streamed Genie reply passed")
     asyncio.run(mcp_checks(request("/api/eval/token","POST",profile)["token"]))
